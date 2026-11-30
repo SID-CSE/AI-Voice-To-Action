@@ -268,6 +268,13 @@ if (outputs.size === cases.length) await writeFile(outputPath, `${JSON.stringify
   batchSize,
   pacingMs,
   maxRequestsPerMinute,
+  postprocess: postprocess ? 'evidence-validation-and-guardrails' : 'none',
+  evidenceOverlapThreshold,
+  taskOverlapThreshold,
+  generationConfig: {
+    temperature: 0.2,
+    responseMimeType: 'application/json',
+  },
   apiResponses: Math.ceil(cases.length / batchSize),
   fallbackResponses: 0,
   result,

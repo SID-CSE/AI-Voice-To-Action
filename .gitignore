@@ -4,24 +4,34 @@ dist/
 coverage/
 .vercel/
 data/users/
+data/store.json
 data/local-store.json
 data/local-store.json.tmp
 data/*.backup.json
 .DS_Store
+Thumbs.db
 *.log
+*.tmp
+*.swp
+*.tsbuildinfo
 .env*
 !.env.example
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
 
 # Local and generated research material
 ICSI_original_transcripts.zip
 gemini.txt
 research_data/source/
 research_data/*checkpoint*.json
+research_data/*_last_error.json
 research_data/*_annotator*.csv
 research_data/*_disagreements*.csv
 research_data/*.csv
-research_data/*.pyc
-evaluation/__pycache__/
+research_data/actionflow.png
 
 # Local project explanation and presentation materials
 PROJECT_GUIDE.md

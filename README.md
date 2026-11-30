@@ -4,6 +4,8 @@
 
 [Live application: action-flow-ten.vercel.app](https://action-flow-ten.vercel.app/)
 
+**AI tool handoff:** See [AI_PROJECT_CONTEXT.md](./AI_PROJECT_CONTEXT.md) for a point-by-point project overview, architecture, research results, verified task status, and guidance for future work.
+
 The application is deployed as a Vercel project with a React frontend and an Express serverless API. The live deployment is the recommended way to demonstrate the complete guest workflow; private workspace behavior additionally depends on the configured Clerk environment.
 
 ## Project status
