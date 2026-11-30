@@ -18,6 +18,8 @@ comparison = json.loads((DATA / "ami_pilot_comparison_table.json").read_text())
 statistics = json.loads((DATA / "ami_pilot_statistical_analysis.json").read_text())
 taxonomy = json.loads((DATA / "ami_pilot_error_taxonomy_500.json").read_text())
 manifest = json.loads((DATA / "actionflow_500_manifest.json").read_text())
+pilot_a = json.loads((DATA / "pilot_manifest.json").read_text())
+pilot_b = json.loads((DATA / "action_pilot_manifest.json").read_text())
 
 rows = comparison["rows"]
 by_condition = {row["condition"]: row for row in rows}
@@ -74,13 +76,16 @@ def save_comparison():
         ("hybrid-offline", "Hybrid"),
         ("gemini-baseline-batched", "Gemini baseline"),
         ("gemini-react-batched", "ReAct"),
-        ("gemini-react-no-safety-guardrails-batched", "ReAct + guardrails"),
+        ("gemini-react-no-safety-guardrails-batched", "ReAct + guardrails\n(no-safety prompt)"),
     ]
+    baseline_guardrails = ("Baseline + evidence validation/guardrails", "Baseline + guardrails")
+    if baseline_guardrails[0] in by_condition:
+        wanted.insert(3, baseline_guardrails)
     names = [name for key, name in wanted]
     metrics = ["taskF1", "owner", "deadline", "evidence", "risk", "confirmation"]
     labels = ["Task F1", "Owner", "Deadline", "Evidence", "Risk", "Confirmation"]
-    fig, ax = plt.subplots(figsize=(11, 5.5))
-    width = .15
+    fig, ax = plt.subplots(figsize=(12, 5.5))
+    width = .13
     for i, metric in enumerate(metrics):
         values = [by_condition[key][metric] for key, _ in wanted]
         ax.bar([j + (i - 2.5) * width for j in range(len(names))], values, width, label=labels[i])
@@ -117,10 +122,10 @@ def save_evaluation_protocol():
     fig, ax = plt.subplots(figsize=(11, 4.8))
     ax.axis("off")
     stages = [
-        ("1", "AMI records", "500 records\n230 positive"),
-        ("2", "Annotation", "Two annotators\n244 adjudications"),
-        ("3", "Split", "282 train\n91 validation\n127 test"),
-        ("4", "Conditions", "8 workflows\nsame records"),
+        ("1", "AMI records", "100 pilot + 400 expansion\n500 total; 230 positive"),
+        ("2", "Annotation", "400 double-annotated\n244 adjudications"),
+        ("3", "Partition", "282 / 91 / 127 record labels\nmeetings overlap"),
+        ("4", "Conditions", "8 completed conditions\nall 500 records"),
         ("5", "Scoring", "Task, fields,\nsafety metrics"),
         ("6", "Uncertainty", "Bootstrap\n5,000 iterations"),
     ]
@@ -150,8 +155,11 @@ def save_safety_tradeoff():
     conditions = [
         ("Gemini baseline", "gemini-baseline-batched"),
         ("Raw ReAct", "gemini-react-batched"),
-        ("ReAct + guardrails", "gemini-react-no-safety-guardrails-batched"),
+        ("ReAct + guardrails\n(no-safety prompt)", "gemini-react-no-safety-guardrails-batched"),
     ]
+    baseline_guardrails = ("Baseline + guardrails", "Baseline + evidence validation/guardrails")
+    if baseline_guardrails[1] in by_condition:
+        conditions.insert(1, baseline_guardrails)
     fig, ax = plt.subplots(figsize=(7.5, 5.2))
     for label, key in conditions:
         row = by_condition[key]
@@ -276,7 +284,7 @@ author = doc.add_paragraph("Siddharth Kumar, Gourab Kundu, Muskan Nayak\nDepartm
 author.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 add_heading(doc, "Abstract")
-add_body(doc, "Meeting conversations contain commitments, owners, deadlines, risks, and unresolved ambiguities, but these elements are difficult to recover reliably from free-form speech. This paper presents ActionFlow AI, a voice-and-text workspace that converts meeting transcripts into reviewable structured action items. The system combines Gemini-based structured extraction with deterministic candidate detection, transcript-evidence validation, workspace-scoped lexical retrieval, uncertainty representation, duplicate removal, and server-side risk guardrails. Unlike an autonomous execution agent, it proposes actions and records confirmation without sending messages, changing accounts, deleting data, or performing external operations. We construct a 500-record AMI-derived evaluation dataset containing 230 action-positive records; the 400-record expansion was independently labeled by two annotators and 244 disagreements were adjudicated. On the final dataset, Gemini 3.1 Flash Lite achieved 53.5% macro task F1 (95% bootstrap CI: 49.1–57.9), while the local heuristic and offline hybrid achieved 10.6% and 24.6%, respectively. Raw ReAct achieved 40.1% task F1 but improved owner, deadline, evidence, and confirmation behavior. ReAct with post-processing guardrails achieved 47% task F1, 62% owner accuracy, 67% deadline accuracy, 56% evidence faithfulness, 99% risk accuracy, and 98% confirmation accuracy. These results support baseline Gemini as the primary extraction condition and ReAct plus guardrails as a safety-oriented alternative.")
+add_body(doc, "Meeting conversations contain commitments, owners, deadlines, risks, and unresolved ambiguities, but these elements are difficult to recover reliably from free-form speech. This paper presents ActionFlow AI, a voice-and-text workspace that converts meeting transcripts into reviewable structured action items. The system combines Gemini-based structured extraction with deterministic candidate detection, transcript-evidence validation, workspace-scoped lexical retrieval, uncertainty representation, duplicate removal, and server-side risk guardrails. Unlike an autonomous execution agent, it proposes actions and records confirmation without sending messages, changing accounts, deleting data, or performing external operations. We construct a 500-record AMI-derived evaluation dataset containing 230 action-positive records; it combines two 50-record pilot subsets and a 400-record expansion, of which the expansion was independently labeled by two annotators and had 244 adjudicated disagreements. On the pooled development comparisons, Gemini 3.1 Flash Lite achieved 53.5% macro task F1 (95% bootstrap CI: 49.1–57.9), while the local heuristic and offline hybrid achieved 10.6% and 24.6%, respectively. Raw ReAct achieved 40.1% task F1. ReAct with guardrail post-processing achieved 47% task F1 under a no-safety-prompt ablation. A separate baseline-plus-guardrails run was incomplete (405/500 records) and is not included in the reported comparisons. Current record partitions overlap by meeting; therefore these results are exploratory and do not establish held-out generalization.")
 add_body(doc, "Keywords—meeting action extraction, voice-to-task systems, evidence grounding, uncertainty, risk-aware AI, human confirmation, retrieval-augmented generation")
 
 add_heading(doc, "I. Introduction")
@@ -308,14 +316,15 @@ add_heading(doc, "IV. System Architecture and Implementation")
 add_body(doc, "The client is implemented with React 19, TypeScript, Vite, and Tailwind CSS. An Express API performs validation, rate limiting, workspace resolution, analysis, persistence, and audit operations. Gemini is accessed server-side. Workspace retrieval is lexical and scoped to the current workspace. Neon PostgreSQL stores production snapshots and audit records, while local JSON storage supports development. Clerk provides server-verified identity; guest mode is explicitly shared and intended only for demonstration data.")
 add_body(doc, "The system has a deliberate non-execution boundary. The endpoint that records confirmation does not send email, transfer money, delete records, modify calendars, or change permissions. This separation makes safety claims testable without claiming autonomous real-world action.")
 add_heading(doc, "V. Experimental Setup", 1)
-add_body(doc, "The final dataset contains 500 records and 230 action-positive records. It combines a 50-record lower-confidence pilot with a 400-record expansion. The expansion was independently labeled by two human annotators, and 244 disagreements were adjudicated. The meeting-level split contains 282 training, 91 validation, and 127 test records. Evidence spans were validated against transcript text and the final loader reported zero errors.")
+add_body(doc, "The final dataset contains 500 records and 230 action-positive records: two distinct 50-record pilot subsets (100 records total, 27 action-positive) plus a 400-record expansion (203 action-positive). The first pilot subset was single-annotated; the second action-rich subset had 35 disagreement rows independently adjudicated, with remaining labels from a primary annotation; the expansion was independently labeled by two annotators and 244 disagreements were adjudicated. Pre-adjudication agreement on the expansion was 79.5% for action labels (Cohen's kappa=0.591), 74.0% for owner (0.045), 94.75% for deadline (0.405), 93.25% for risk (0.304), and 93.5% for confirmation (0.329); case-insensitive, trimmed exact task-text agreement was 40.25%. The stored 282/91/127 train/validation/test counts are record labels, not meeting-disjoint partitions: meeting IDs cross all three labels. Existing experiment conditions score all 500 records and are reported as exploratory pooled comparisons, not held-out test results. Evidence spans were validated against transcript text and the final loader reported zero errors. The ten synthetic cases in the application evaluator are separate regression tests and are not included in the offline 500-record results.")
 add_fig(doc, "fig5_evaluation_protocol.png", "Fig. 5. Dataset construction and reproducible evaluation protocol.")
 add_table(doc, ["Subset", "Records", "Positive", "Annotation"], [
-    ["Original pilot", 50, 27, "Single annotator"],
+    ["Initial pilot A", pilot_a["recordCount"], pilot_a["actionRecordCount"], "Single annotator"],
+    ["Action-rich pilot B", pilot_b["recordCount"], pilot_b["actionRecordCount"], "35 disagreements adjudicated; remaining labels from primary annotation"],
     ["Adjudicated expansion", 400, 203, "Two annotators; 244 adjudications"],
     ["Combined set", 500, 230, "Validated; zero loader errors"],
 ])
-add_body(doc, "Conditions included a deterministic heuristic, an offline candidate-and-evidence hybrid, Gemini baseline, raw Gemini ReAct, ReAct with guardrail post-processing, and three prompt ablations. Gemini conditions used gemini-3.1-flash-lite, five records per request, checkpointing, and a hard limit of at most 12 requests in any 60-second window. Bootstrap intervals use 5,000 deterministic percentile resamples.")
+add_body(doc, "The ten synthetic cases in server/evaluation.ts are application-level regression tests; offline experiments use the separate 500-record AMI-derived corpus. Completed conditions include a deterministic heuristic, an offline candidate-and-evidence hybrid, Gemini baseline, raw Gemini ReAct, ReAct with guardrail post-processing, and prompt ablations. The 47% ReAct-plus-guardrails row is the no-safety-prompt ablation with post-processing still enabled; its launch configuration used validation-tuned evidence/task overlap thresholds of 0.70/0.25, although the historical result JSON did not persist those values. A separate full-safety baseline-plus-guardrails run used the same thresholds but remains incomplete at 405/500 records; it is excluded from the reported comparisons. Gemini conditions use gemini-3.1-flash-lite, temperature 0.2, JSON response mode, five records per request, checkpointing, and a hard limit of at most 12 requests in any 60-second window; generation is not seeded. The scorer matches tasks using normalized token Jaccard similarity >=0.45. The annotation schema (version 1.0), exact system and packed-batch prompt sources, evaluation runner, and bootstrap code are versioned in evaluation/benchmark.schema.json, server/prompts.ts, evaluation/run_ami_gemini_batch.ts, evaluation/runner.ts, and evaluation/analyze_pilot_results.ts. Derived annotations and manifests are in research_data/; the original AMI source corpus is not redistributed and must be obtained separately under its access and attribution terms. Bootstrap intervals use 5,000 deterministic percentile resamples with seed 0x9e3779b9.")
 
 add_heading(doc, "VI. Results")
 main_rows = []
@@ -324,10 +333,14 @@ for key, label in [
     ("hybrid-offline", "Offline hybrid"),
     ("gemini-baseline-batched", "Gemini baseline"),
     ("gemini-react-batched", "Raw ReAct"),
-    ("gemini-react-no-safety-guardrails-batched", "ReAct + guardrails"),
+    ("gemini-react-no-safety-guardrails-batched", "ReAct + guardrails (no-safety prompt)"),
 ]:
     row = by_condition[key]
     main_rows.append([label, row["taskF1"], row["precision"], row["recall"], row["owner"], row["deadline"], row["evidence"], row["risk"], row["confirmation"]])
+baseline_guardrails_key = "Baseline + evidence validation/guardrails"
+if baseline_guardrails_key in by_condition:
+    row = by_condition[baseline_guardrails_key]
+    main_rows.insert(3, ["Baseline + evidence validation/guardrails", row["taskF1"], row["precision"], row["recall"], row["owner"], row["deadline"], row["evidence"], row["risk"], row["confirmation"]])
 add_table(doc, ["Condition", "F1", "P", "R", "Owner", "Deadline", "Evidence", "Risk", "Confirm."], main_rows)
 add_fig(doc, "fig3_comparison.png", "Fig. 3. Quality and safety comparison over all 500 records.")
 add_fig(doc, "fig6_safety_tradeoff.png", "Fig. 6. Task extraction quality versus confirmation safety.")
@@ -341,7 +354,7 @@ add_body(doc, "The Gemini baseline error taxonomy shows that extraction errors r
 add_body(doc, "Lexical RAG is implemented as a workspace capability, but it is not claimed as a measured improvement on the AMI benchmark. The current AMI records do not contain gold workspace documents or relevance judgments, so Recall@k and MRR would be undefined. A future retrieval study requires meeting-specific documents, relevance labels, a frozen index, and no-RAG controls.")
 
 add_heading(doc, "VIII. Limitations and Discussion")
-add_body(doc, "The dataset is a pilot sample derived from AMI meeting material and may not represent all domains, accents, meeting cultures, or action types. The first 50 records have lower annotation confidence because they are not independently labeled. Task wording agreement should be treated semantically rather than as exact string identity. Browser speech recognition adds an ASR error source, and model outputs can vary across provider versions, prompts, and quota conditions.")
+add_body(doc, "The dataset is a pilot sample derived from AMI meeting material and may not represent all domains, accents, meeting cultures, or action types. The first 50-record pilot subset is single-annotated; the second 50-record action-rich pilot has only 35 disagreement rows independently adjudicated, while the 400-record expansion is independently annotated. Task wording agreement should be treated semantically rather than as exact string identity; exact task-text agreement is not a semantic-span metric. Model-generated confidence values are estimates on a 0–100 scale, not calibrated probabilities; calibration has not been established on this dataset. The existing record partitions overlap by meeting and the reported 500-record conditions are pooled, so they do not establish held-out generalization. Browser speech recognition adds an ASR error source, and model outputs can vary across provider versions, prompts, and quota conditions.")
 add_body(doc, "The benchmark uses lexical matching and evidence containment, which are reproducible but do not fully measure semantic equivalence or entailment. The heuristic and hybrid baselines are local diagnostics, not trained systems. Finally, the application records confirmation but does not execute consequential operations; therefore the results do not establish safe autonomous action execution.")
 
 add_heading(doc, "IX. Conclusion and Future Work")

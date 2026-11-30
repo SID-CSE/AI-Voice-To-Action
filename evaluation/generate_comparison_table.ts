@@ -24,10 +24,21 @@ const files = (await readdir(directory))
   .filter(file => file.endsWith('_500_results.json'))
   .sort();
 const rows: Array<Record<string, string | number>> = [];
+
+function conditionLabel(workflow: string | undefined): string {
+  if (workflow === 'gemini-react-no-safety-guardrails-batched') {
+    return 'ReAct + guardrails (safety prompt ablated)';
+  }
+  if (workflow === 'gemini-baseline-full-guardrails-batched') {
+    return 'Baseline + evidence validation/guardrails';
+  }
+  return workflow || 'unknown';
+}
+
 for (const file of files) {
   const experiment = JSON.parse(await readFile(path.join(directory, file), 'utf8')) as Experiment;
   rows.push({
-    condition: experiment.workflow ?? file,
+    condition: conditionLabel(experiment.workflow),
     model: experiment.model ?? 'local',
     cases: experiment.result.caseCount,
     scored: experiment.result.scoredCaseCount,
