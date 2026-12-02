@@ -17,9 +17,10 @@ import { EvalTestCase, EvalResult, AIAnalysisOutput } from '../types';
 interface EvaluationPageProps {
   evalTestCases: EvalTestCase[];
   onRunEvaluation: (testCaseId: string) => Promise<EvalResult>;
-  onRunAllEvaluations: () => Promise<void>;
+  onRunAllEvaluations: () => Promise<Record<string, string>>;
   evalResults: Record<string, EvalResult>;
   isRunningAll: boolean;
+  currentEvaluationId: string | null;
 }
 
 export const EvaluationPage: React.FC<EvaluationPageProps> = ({
@@ -28,19 +29,46 @@ export const EvaluationPage: React.FC<EvaluationPageProps> = ({
   onRunAllEvaluations,
   evalResults,
   isRunningAll,
+  currentEvaluationId,
 }) => {
   const [selectedTestCaseId, setSelectedTestCaseId] = useState<string>(evalTestCases[0]?.id || 'tc-1');
   const [runningId, setRunningId] = useState<string | null>(null);
+  const [evaluationErrors, setEvaluationErrors] = useState<Record<string, string>>({});
 
   const selectedCase = evalTestCases.find(c => c.id === selectedTestCaseId) || evalTestCases[0];
   const activeResult = selectedCase ? evalResults[selectedCase.id] : null;
+  const currentEvaluationIndex = currentEvaluationId
+    ? evalTestCases.findIndex(({ id }) => id === currentEvaluationId)
+    : -1;
+  const currentEvaluationCase = currentEvaluationIndex >= 0
+    ? evalTestCases[currentEvaluationIndex]
+    : null;
 
   const handleRunSingle = async (id: string) => {
     setRunningId(id);
+    setEvaluationErrors((previous) => {
+      const next = { ...previous };
+      delete next[id];
+      return next;
+    });
     try {
       await onRunEvaluation(id);
+    } catch (error) {
+      setEvaluationErrors((previous) => ({
+        ...previous,
+        [id]: error instanceof Error ? error.message : String(error),
+      }));
     } finally {
       setRunningId(null);
+    }
+  };
+
+  const handleRunAll = async () => {
+    setEvaluationErrors({});
+    try {
+      setEvaluationErrors(await onRunAllEvaluations());
+    } catch (error) {
+      setEvaluationErrors({ suite: error instanceof Error ? error.message : String(error) });
     }
   };
 
@@ -73,8 +101,8 @@ export const EvaluationPage: React.FC<EvaluationPageProps> = ({
         </div>
 
         <button
-          onClick={onRunAllEvaluations}
-          disabled={isRunningAll}
+          onClick={handleRunAll}
+          disabled={isRunningAll || runningId !== null}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50"
         >
           {isRunningAll ? (
@@ -90,6 +118,22 @@ export const EvaluationPage: React.FC<EvaluationPageProps> = ({
           )}
         </button>
       </div>
+      {evaluationErrors.suite && (
+        <p role="alert" className="text-xs text-rose-300">{evaluationErrors.suite}</p>
+      )}
+
+      {isRunningAll && currentEvaluationCase && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-xl border border-indigo-700/60 bg-indigo-950/40 px-4 py-3 text-xs text-indigo-200"
+        >
+          <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-indigo-400" />
+          <span>
+            Running case {currentEvaluationIndex + 1} of {evalTestCases.length}: <strong>{currentEvaluationCase.name}</strong>
+          </span>
+        </div>
+      )}
 
       {/* Aggregate Scorecards (Section 20) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -133,22 +177,30 @@ export const EvaluationPage: React.FC<EvaluationPageProps> = ({
           {evalTestCases.map((tc) => {
             const isSelected = selectedTestCaseId === tc.id;
             const hasResult = !!evalResults[tc.id];
+            const isCurrent = isRunningAll && currentEvaluationId === tc.id;
 
             return (
               <button
                 key={tc.id}
                 onClick={() => setSelectedTestCaseId(tc.id)}
+                aria-current={isCurrent ? 'step' : undefined}
                 className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                   isSelected
                     ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-sm'
                     : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
-                }`}
+                } ${isCurrent ? 'ring-2 ring-indigo-400/70' : ''}`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-mono text-indigo-400 font-bold uppercase">
                     {tc.category}
                   </span>
-                  {hasResult && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+                  {isCurrent
+                    ? <RefreshCw aria-label="Currently running" className="w-3.5 h-3.5 animate-spin text-indigo-300" />
+                    : evaluationErrors[tc.id]
+                      ? <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                      : hasResult
+                        ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        : null}
                 </div>
                 <div className="text-xs font-bold truncate">{tc.name}</div>
               </button>
@@ -171,8 +223,8 @@ export const EvaluationPage: React.FC<EvaluationPageProps> = ({
             </div>
             <button
               onClick={() => handleRunSingle(selectedCase.id)}
-              disabled={runningId === selectedCase.id}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+              disabled={isRunningAll || runningId === selectedCase.id}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
             >
               {runningId === selectedCase.id ? (
                 <>
@@ -187,6 +239,12 @@ export const EvaluationPage: React.FC<EvaluationPageProps> = ({
               )}
             </button>
           </div>
+
+          {evaluationErrors[selectedCase.id] && (
+            <p role="alert" className="text-xs text-rose-300">
+              This case failed: {evaluationErrors[selectedCase.id]}. Run it again to retry.
+            </p>
+          )}
 
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-200">
             "{selectedCase.transcript}"

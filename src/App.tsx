@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardPage } from './pages/DashboardPage';
@@ -10,6 +10,7 @@ import { EvaluationPage } from './pages/EvaluationPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { CommandPalette } from './components/CommandPalette';
 import { api } from './services/api';
+import { runEvaluationSuite } from '../evaluation/suite';
 import { LandingPage } from './pages/LandingPage';
 import { 
   StructuredTask, 
@@ -22,7 +23,15 @@ import {
   SystemSettings 
 } from './types';
 
+const DEMO_TRANSCRIPTS = [
+  'Maya will share the revised mobile app design by Thursday. Jordan will review the screens, and Priya will prepare the release checklist before the team meeting.',
+  'For the campus event, Arjun will confirm the auditorium booking by Wednesday. Neha will send the volunteer schedule, and Dev will order the signage after the final headcount.',
+  'The team agreed to fix the payment flow before launch. Aisha will investigate the checkout error today, Sam will add coverage for failed payments, and Leo will retest the flow tomorrow.',
+  'We need to finish the research presentation next week. Riya will summarize the survey results, Karan will update the charts, and I will book a room for the rehearsal.',
+];
+
 export default function App({ isSignedIn = false }: React.Attributes & { isSignedIn?: boolean }) {
+  const demoSampleIndex = useRef(0);
   const [hasEnteredWorkspace, setHasEnteredWorkspace] = useState(isSignedIn);
   const [currentTab, setCurrentTab] = useState<string>('assistant');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -48,6 +57,7 @@ export default function App({ isSignedIn = false }: React.Attributes & { isSigne
   const [evalTestCases, setEvalTestCases] = useState<EvalTestCase[]>([]);
   const [evalResults, setEvalResults] = useState<Record<string, EvalResult>>({});
   const [isRunningAllEvals, setIsRunningAllEvals] = useState(false);
+  const [currentEvaluationId, setCurrentEvaluationId] = useState<string | null>(null);
   const [settings, setSettings] = useState<SystemSettings>({
     modelName: 'standard',
     confidenceThreshold: 75,
@@ -126,7 +136,8 @@ export default function App({ isSignedIn = false }: React.Attributes & { isSigne
   };
 
   const handleTryDemo = async () => {
-    const sample = 'Rahul will complete the frontend dashboard by Friday and Ankit will finish the backend API by Monday.';
+    const sample = DEMO_TRANSCRIPTS[demoSampleIndex.current % DEMO_TRANSCRIPTS.length];
+    demoSampleIndex.current += 1;
     setCurrentTab('assistant');
     setCurrentTabInput('text');
     setTranscript(sample);
@@ -356,13 +367,15 @@ export default function App({ isSignedIn = false }: React.Attributes & { isSigne
     return result;
   };
 
-  const handleRunAllEvaluations = async () => {
+  const handleRunAllEvaluations = async (): Promise<Record<string, string>> => {
     setIsRunningAllEvals(true);
     try {
-      for (const tc of evalTestCases) {
-        await handleRunEvaluation(tc.id);
-      }
+      return await runEvaluationSuite(evalTestCases, async (testCaseId) => {
+        setCurrentEvaluationId(testCaseId);
+        return handleRunEvaluation(testCaseId);
+      });
     } finally {
+      setCurrentEvaluationId(null);
       setIsRunningAllEvals(false);
     }
   };
@@ -559,6 +572,7 @@ export default function App({ isSignedIn = false }: React.Attributes & { isSigne
               onRunAllEvaluations={handleRunAllEvaluations}
               evalResults={evalResults}
               isRunningAll={isRunningAllEvals}
+              currentEvaluationId={currentEvaluationId}
             />
           )}
 
