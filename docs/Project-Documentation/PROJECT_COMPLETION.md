@@ -18,13 +18,13 @@
 
 ## Canonical artifacts
 
-- [`research/ActionFlow_AI_IEEE_Paper_Final.docx`](./research/ActionFlow_AI_IEEE_Paper_Final.docx)
-- [`research/figures/`](./research/figures/)
-- [`research_data/ami_pilot_comparison_table.md`](./research_data/ami_pilot_comparison_table.md)
-- [`research_data/ami_pilot_statistical_analysis.json`](./research_data/ami_pilot_statistical_analysis.json)
-- [`research_data/ami_pilot_error_taxonomy_500.json`](./research_data/ami_pilot_error_taxonomy_500.json)
-- [`research_data/actionflow_500_manifest.json`](./research_data/actionflow_500_manifest.json)
-- [`research/MANUAL_EVALUATION_GUIDE.md`](./research/MANUAL_EVALUATION_GUIDE.md)
+- [`research/ActionFlow_AI_IEEE_Paper_Final.docx`](../../research/ActionFlow_AI_IEEE_Paper_Final.docx)
+- [`research/figures/`](../../research/figures/)
+- [`research/data/ami_pilot_comparison_table.md`](../../research/data/ami_pilot_comparison_table.md)
+- [`research/data/ami_pilot_statistical_analysis.json`](../../research/data/ami_pilot_statistical_analysis.json)
+- [`research/data/ami_pilot_error_taxonomy_500.json`](../../research/data/ami_pilot_error_taxonomy_500.json)
+- [`research/data/actionflow_500_manifest.json`](../../research/data/actionflow_500_manifest.json)
+- [`research/MANUAL_EVALUATION_GUIDE.md`](../../research/MANUAL_EVALUATION_GUIDE.md)
 
 ## Final evidence
 

@@ -9,8 +9,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-AMI = ROOT / "research_data" / "source" / "ami" / "manual"
-OUTPUT = ROOT / "research_data" / "actionflow_pilot_50.csv"
+AMI = ROOT / "research" / "data" / "source" / "ami" / "manual"
+OUTPUT = ROOT / "research" / "data" / "actionflow_pilot_50.csv"
 NS = {"nite": "http://nite.sourceforge.net/"}
 WORD_RANGE = re.compile(r"words(\d+)\)\.\.id\([^)]*words(\d+)\)")
 

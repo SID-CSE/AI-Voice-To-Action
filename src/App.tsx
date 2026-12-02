@@ -142,7 +142,7 @@ export default function App({ isSignedIn = false }: React.Attributes & { isSigne
 
     // Initial workflow stages simulation
     const initialStages: WorkflowStage[] = [
-      { id: 's1', label: 'Input received', status: 'completed', detail: 'Spoken transcript or text captured.' },
+      { id: 's1', label: 'Input received', status: 'completed', detail: 'Spoken, typed, or document text captured.' },
       { id: 's2', label: 'Input validated', status: 'in_progress', detail: 'Checking token boundaries and input safety...' },
       { id: 's3', label: 'Understanding request', status: 'pending' },
       { id: 's4', label: 'Checking relevant context', status: 'pending' },
@@ -373,8 +373,8 @@ export default function App({ isSignedIn = false }: React.Attributes & { isSigne
     setDocuments((prev) => [created, ...prev]);
   };
 
-  const handleUploadDocument = async (file: File, category = 'General', tags: string[] = []) => {
-    const created = await api.uploadDocument(file, category, tags);
+  const handleUploadDocument = async (file: File, content: string, category = 'General', tags: string[] = []) => {
+    const created = await api.uploadDocument(file, category, tags, content);
     setDocuments((prev) => [created, ...prev]);
   };
 

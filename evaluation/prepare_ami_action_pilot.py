@@ -9,10 +9,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-AMI = ROOT / "research_data" / "source" / "ami" / "manual"
-OUTPUT = ROOT / "research_data" / "actionflow_action_pilot_expansion_400.csv"
+AMI = ROOT / "research" / "data" / "source" / "ami" / "manual"
+OUTPUT = ROOT / "research" / "data" / "actionflow_action_pilot_expansion_400.csv"
 TARGET_COUNT = 400
-EXISTING_DATASET = ROOT / "research_data" / "actionflow_annotated_pilot_100.json"
+EXISTING_DATASET = ROOT / "research" / "data" / "actionflow_annotated_pilot_100.json"
 NS = {"nite": "http://nite.sourceforge.net/"}
 WORD_RANGE = re.compile(r"words(\d+)\)\.\.id\([^)]*words(\d+)\)")
 ACTION_PATTERN = re.compile(

@@ -4,7 +4,7 @@ import { extractActionCandidates, validateTaskEvidence } from '../server/action-
 import { runAnnotationExperiment } from './runner.js';
 
 const dataset = JSON.parse(
-  await readFile(new URL('../research_data/actionflow_annotated_pilot_500.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../research/data/actionflow_annotated_pilot_500.json', import.meta.url), 'utf8'),
 ) as unknown;
 
 function analyzeOffline(transcript: string): AIAnalysisOutput {
@@ -53,7 +53,7 @@ const run = await runAnnotationExperiment(
   'ami-pilot-v2-500',
   async transcript => analyzeOffline(transcript),
 );
-const outputPath = new URL('../research_data/ami_pilot_hybrid_500_results.json', import.meta.url);
+const outputPath = new URL('../research/data/ami_pilot_hybrid_500_results.json', import.meta.url);
 await writeFile(outputPath, `${JSON.stringify(run, null, 2)}\n`, 'utf8');
 
 console.log(JSON.stringify({

@@ -38,7 +38,7 @@ Official paper and dataset references: <https://aclanthology.org/2021.naacl-main
 Place the files outside Git-tracked source, for example:
 
 ```text
-research_data/
+research/data/
 ├── source/
 │   ├── ami/                         # downloaded AMI transcripts/annotations
 │   └── meetingbank/                 # optional external dataset

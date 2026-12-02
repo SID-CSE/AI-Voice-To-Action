@@ -26,7 +26,7 @@ type ExperimentFile = {
 };
 
 const root = path.resolve(process.cwd());
-const dataDirectory = path.join(root, 'research_data');
+const dataDirectory = path.join(root, 'research', 'data');
 const outputPath = path.join(dataDirectory, 'ami_pilot_statistical_analysis.json');
 const iterations = 5_000;
 const seed = 0x9e3779b9;

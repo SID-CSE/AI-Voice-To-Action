@@ -3,8 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { GeminiService } from '../server/gemini.js';
 import { runAnnotationExperiment } from './runner.js';
 
-const datasetPath = new URL('../research_data/actionflow_annotated_pilot_100.json', import.meta.url);
-const outputPath = new URL('../research_data/ami_pilot_gemini_results.json', import.meta.url);
+const datasetPath = new URL('../research/data/actionflow_annotated_pilot_100.json', import.meta.url);
+const outputPath = new URL('../research/data/ami_pilot_gemini_results.json', import.meta.url);
 const dataset = JSON.parse(await readFile(datasetPath, 'utf8')) as unknown;
 const service = new GeminiService();
 let apiResponses = 0;

@@ -1,0 +1,4 @@
+Routine sprint planning meeting
+Rahul will finish the frontend dashboard by Friday.
+Ankit will complete the backend API by Monday.
+Priya will review the integration tests next Tuesday.

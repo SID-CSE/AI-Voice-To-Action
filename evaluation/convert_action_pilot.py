@@ -10,12 +10,12 @@ from convert_ami_pilot import build_record
 
 
 ROOT = Path(__file__).resolve().parents[1]
-INPUT = ROOT / "research_data" / "actionflow_action_pilot_50_annotated.csv"
-REVIEW = ROOT / "research_data" / "actionflow_action_pilot_annotation_review.csv"
-ADJUDICATION = ROOT / "research_data" / "actionflow_action_pilot_disagreements_adjudicated.csv"
-OUTPUT = ROOT / "research_data" / "actionflow_action_pilot_50.json"
-MERGED = ROOT / "research_data" / "actionflow_annotated_pilot_100.json"
-MANIFEST = ROOT / "research_data" / "action_pilot_manifest.json"
+INPUT = ROOT / "research" / "data" / "actionflow_action_pilot_50_annotated.csv"
+REVIEW = ROOT / "research" / "data" / "actionflow_action_pilot_annotation_review.csv"
+ADJUDICATION = ROOT / "research" / "data" / "actionflow_action_pilot_disagreements_adjudicated.csv"
+OUTPUT = ROOT / "research" / "data" / "actionflow_action_pilot_50.json"
+MERGED = ROOT / "research" / "data" / "actionflow_annotated_pilot_100.json"
+MANIFEST = ROOT / "research" / "data" / "action_pilot_manifest.json"
 
 
 def main() -> None:
@@ -62,7 +62,7 @@ def main() -> None:
         records.append(build_record(row, splits[row["meetingId"]], adjudicated=bool(adjudication)))
 
     OUTPUT.write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    first = json.loads((ROOT / "research_data" / "actionflow_pilot_50.json").read_text(encoding="utf-8"))
+    first = json.loads((ROOT / "research" / "data" / "actionflow_pilot_50.json").read_text(encoding="utf-8"))
     merged = first + records
     MERGED.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     manifest = {

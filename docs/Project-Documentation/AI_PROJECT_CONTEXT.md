@@ -40,7 +40,7 @@
 | Hosting | Vercel static client plus serverless Express entry point |
 | Tests / checks | Node test runner through `tsx`; `tsc --noEmit`; Vite + esbuild production build |
 
-Important configuration names are documented in [`.env.example`](./.env.example). In particular, `DATABASE_URL` is required for durable deployed state; `GEMINI_API_KEY` enables Gemini analysis; the three Clerk variables enable private accounts; and `BLOB_READ_WRITE_TOKEN` enables guest original-file uploads.
+Important configuration names are documented in [`.env.example`](../../.env.example). In particular, `DATABASE_URL` is required for durable deployed state; `GEMINI_API_KEY` enables Gemini analysis; the three Clerk variables enable private accounts; and `BLOB_READ_WRITE_TOKEN` enables guest original-file uploads.
 
 ## 4. Repository map
 
@@ -68,14 +68,14 @@ evaluation/                    Annotation schema, validator, data loader, runner
                                scorers/helpers and reproducible analysis scripts
 research/                      Research design, literature, paper, analysis,
                                results interpretation, and guidance
-research_data/                 Versioned annotation, manifest, and experiment outputs
+research/data/                 Versioned annotation, manifest, and experiment outputs
 db/                            PostgreSQL schema references
-README.md                      Product, access, architecture, and scope documentation
+../../README.md                Product, access, architecture, and scope documentation
 TECH_STACK.md                  Stack and configuration reference
 PROJECT_COMPLETION.md          Milestone status and canonical deliverables
 ```
 
-For code changes, inspect the relevant implementation and tests rather than relying on this map alone. The most useful starting points are [server.ts](./server.ts), [server/db.ts](./server/db.ts), [server/gemini.ts](./server/gemini.ts), [server/guardrails.ts](./server/guardrails.ts), [server/rag.ts](./server/rag.ts), [src/App.tsx](./src/App.tsx), and [src/services/api.ts](./src/services/api.ts).
+For code changes, inspect the relevant implementation and tests rather than relying on this map alone. The most useful starting points are [server.ts](../../server.ts), [server/db.ts](../../server/db.ts), [server/gemini.ts](../../server/gemini.ts), [server/guardrails.ts](../../server/guardrails.ts), [server/rag.ts](../../server/rag.ts), [src/App.tsx](../../src/App.tsx), and [src/services/api.ts](../../src/services/api.ts).
 
 ## 5. Main request flow
 
@@ -100,7 +100,7 @@ For code changes, inspect the relevant implementation and tests rather than rely
 
 ### API surface (overview)
 
-The source of truth is the route implementation in [server.ts](./server.ts). Routes include:
+The source of truth is the route implementation in [server.ts](../../server.ts). Routes include:
 
 - Health, stats, and session: `GET /api/health`, `/api/stats`, `/api/session`
 - Analysis: `POST /api/analyze`, `/api/refine`
@@ -111,26 +111,26 @@ The source of truth is the route implementation in [server.ts](./server.ts). Rou
 - Knowledge: `GET/POST /api/knowledge`, `DELETE /api/knowledge/:id`, `POST /api/knowledge/search`, and upload-token support
 - Settings and workspace reset: `GET/PATCH /api/settings`, `POST /api/reset`
 
-Consult [src/types.ts](./src/types.ts) and [src/services/api.ts](./src/services/api.ts) for client-side shapes and call patterns.
+Consult [src/types.ts](../../src/types.ts) and [src/services/api.ts](../../src/services/api.ts) for client-side shapes and call patterns.
 
 ## 6. Research assets and current evidence
 
 ### Dataset and provenance
 
 - Primary corpus: AMI Meeting Corpus; the versioned manifest records CC BY 4.0 AMI manual annotations release 1.6.2.
-- Dataset construction includes two historical pilot subsets of 50 records each (100 total; 27 action-positive) plus a 400-record expansion (203 action-positive), for 500 records and 230 action-positive overall. The first 50-record pilot and the action-rich second pilot have separate annotation histories; see [research/README.md](./research/README.md) and their manifests.
+- Dataset construction includes two historical pilot subsets of 50 records each (100 total; 27 action-positive) plus a 400-record expansion (203 action-positive), for 500 records and 230 action-positive overall. The first 50-record pilot and the action-rich second pilot have separate annotation histories; see [research/README.md](../../research/README.md) and their manifests.
 - **Why AMI:** The project selected it because it provides multi-party spoken meetings, orthographic transcripts, and speaker/dialogue annotations, making it a close fit for studying voice-based meeting follow-ups and evidence-grounded action extraction. Its recorded license also supports a reproducible research dataset, subject to the corpus's attribution and usage terms.
-- **Why not use it as-is:** AMI does not supply all ActionFlow labels (such as normalized tasks, owners, deadlines, risk, and confirmation), so the project adds its own annotation and adjudication. This limitation and the dataset selection rationale are documented in [research/MANUAL_INPUT_CHECKLIST.md](./research/MANUAL_INPUT_CHECKLIST.md).
-- **Alternative corpus:** The project proposes MeetingBank for external generalization, not as the primary dataset: its city-council domain and summary-oriented labels differ from software-team action extraction. See [research/MANUAL_INPUT_CHECKLIST.md](./research/MANUAL_INPUT_CHECKLIST.md).
-- [research_data/actionflow_500_manifest.json](./research_data/actionflow_500_manifest.json) records 400 expansion records from 142 meetings, 203 action-positive records in that expansion, 244 adjudicated disagreements, and 500 merged records with 230 action-positive records.
+- **Why not use it as-is:** AMI does not supply all ActionFlow labels (such as normalized tasks, owners, deadlines, risk, and confirmation), so the project adds its own annotation and adjudication. This limitation and the dataset selection rationale are documented in [research/MANUAL_INPUT_CHECKLIST.md](../../research/MANUAL_INPUT_CHECKLIST.md).
+- **Alternative corpus:** The project proposes MeetingBank for external generalization, not as the primary dataset: its city-council domain and summary-oriented labels differ from software-team action extraction. See [research/MANUAL_INPUT_CHECKLIST.md](../../research/MANUAL_INPUT_CHECKLIST.md).
+- [research/data/actionflow_500_manifest.json](../../research/data/actionflow_500_manifest.json) records 400 expansion records from 142 meetings, 203 action-positive records in that expansion, 244 adjudicated disagreements, and 500 merged records with 230 action-positive records.
 - The merged dataset has 282 train, 91 validation, and 127 test record labels, but these are not meeting-disjoint: the same meeting IDs occur across train/validation (5 shared), train/test (9), and validation/test (8). Saved experiment conditions score all 500 records, so the existing aggregate results are development comparisons, not a clean held-out test estimate.
 - The manifest explicitly warns that additional expansion/quality review is needed before definitive publication claims.
 - The 10-case synthetic fixture used by the app's evaluation workflow is a separate regression benchmark. Do not conflate it with the offline 500-record study.
-- Annotation schema and validation live in [evaluation/benchmark.schema.json](./evaluation/benchmark.schema.json), [evaluation/annotation.ts](./evaluation/annotation.ts), and [evaluation/dataset.ts](./evaluation/dataset.ts).
+- Annotation schema and validation live in [evaluation/benchmark.schema.json](../../evaluation/benchmark.schema.json), [evaluation/annotation.ts](../../evaluation/annotation.ts), and [evaluation/dataset.ts](../../evaluation/dataset.ts).
 
 ### Saved 500-record comparison
 
-The table below is from [research_data/ami_pilot_comparison_table.md](./research_data/ami_pilot_comparison_table.md), generated from complete saved result files. Percentages are rounded as shown.
+The table below is from [research/data/ami_pilot_comparison_table.md](../../research/data/ami_pilot_comparison_table.md), generated from complete saved result files. Percentages are rounded as shown.
 
 | Condition | Task F1 | Precision | Recall | Owner | Deadline | Evidence | Risk | Confirmation |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -156,8 +156,8 @@ The paper/completion materials also report approximately 53.5% baseline macro ta
 - RAG is implemented as an application feature, but its effectiveness is **not measured** by the AMI experiment: there are no gold workspace documents or relevance judgments.
 - Results do not establish that the system can autonomously execute actions; it cannot.
 - The regex guardrails and risk/confirmation scores are not a complete safety guarantee.
-- The historical pilot consists of two 50-record subsets (100 total); do not confuse that pilot with the 500-record offline study. See [research/GEMINI_PILOT_RESULTS.md](./research/GEMINI_PILOT_RESULTS.md) for pilot-only results.
-- For canonical research claims, consult [research/ActionFlow_AI_IEEE_Paper_Final.docx](./research/ActionFlow_AI_IEEE_Paper_Final.docx), [research_data/ami_pilot_comparison_table.md](./research_data/ami_pilot_comparison_table.md), [research_data/ami_pilot_statistical_analysis.json](./research_data/ami_pilot_statistical_analysis.json), [research_data/ami_pilot_error_taxonomy_500.json](./research_data/ami_pilot_error_taxonomy_500.json), and [research_data/actionflow_500_manifest.json](./research_data/actionflow_500_manifest.json).
+- The historical pilot consists of two 50-record subsets (100 total); do not confuse that pilot with the 500-record offline study. See [research/GEMINI_PILOT_RESULTS.md](../../research/GEMINI_PILOT_RESULTS.md) for pilot-only results.
+- For canonical research claims, consult [research/ActionFlow_AI_IEEE_Paper_Final.docx](../../research/ActionFlow_AI_IEEE_Paper_Final.docx), [research/data/ami_pilot_comparison_table.md](../../research/data/ami_pilot_comparison_table.md), [research/data/ami_pilot_statistical_analysis.json](../../research/data/ami_pilot_statistical_analysis.json), [research/data/ami_pilot_error_taxonomy_500.json](../../research/data/ami_pilot_error_taxonomy_500.json), and [research/data/actionflow_500_manifest.json](../../research/data/actionflow_500_manifest.json).
 
 ## 7. Pending work and task status
 
@@ -174,20 +174,20 @@ The paper/completion materials also report approximately 53.5% baseline macro ta
 
 1. **Held-out evaluation:** create a genuinely meeting-disjoint test set, freeze prompts and evaluator before scoring it, and report it separately. The current 282/91/127 record labels overlap by meeting and existing experiment outputs score all 500 records.
 2. **Complete baseline-with-guardrails rerun:** resume the existing 405/500 checkpoint, finish all 500 records, regenerate the comparison table, and update the paper and figures. The current partial run has no reportable aggregate.
-3. **Report annotation reliability:** pre-adjudication Cohen's kappa is already calculated for the 400-record independently annotated expansion in [research_data/annotator_agreement_expansion_human_vs_human.json](./research_data/annotator_agreement_expansion_human_vs_human.json); add the method, field values, and limitations to the paper.
+3. **Report annotation reliability:** pre-adjudication Cohen's kappa is already calculated for the 400-record independently annotated expansion in [research/data/annotator_agreement_expansion_human_vs_human.json](../../research/data/annotator_agreement_expansion_human_vs_human.json); add the method, field values, and limitations to the paper.
 4. **Larger/external generalization evaluation:** expand/quality-review the dataset and evaluate on an external corpus such as MeetingBank, subject to licensing and an appropriate annotation/split protocol.
 5. **RAG benchmark:** create a separately labeled workspace-context dataset; measure retrieval (e.g. Recall@k/MRR) and downstream impact against a no-RAG condition.
 6. **Repeated efficiency measurements:** run repeated latency and cost measurements and report uncertainty intervals.
 7. **Publication packaging:** select a target venue, insert the fourth author's approved name/order/affiliation (the user will do this), then prepare and verify the official submission template and figure rules.
 8. **Optional method analysis:** add semantic-equivalence scoring, formal confidence-calibration plots/ECE, or further robustness/ablation studies if needed for the next research claim.
 
-See [PROJECT_COMPLETION.md](./PROJECT_COMPLETION.md), [research/TECHNICAL_ROADMAP.md](./research/TECHNICAL_ROADMAP.md), [research/EXPERIMENTAL_DESIGN.md](./research/EXPERIMENTAL_DESIGN.md), and [research/RESEARCH_PROPOSALS.md](./research/RESEARCH_PROPOSALS.md) for scope and rationale. Do not turn old proposals into product requirements without confirming the desired next milestone.
+See [PROJECT_COMPLETION.md](./PROJECT_COMPLETION.md), [research/TECHNICAL_ROADMAP.md](../../research/TECHNICAL_ROADMAP.md), [research/EXPERIMENTAL_DESIGN.md](../../research/EXPERIMENTAL_DESIGN.md), and [research/RESEARCH_PROPOSALS.md](../../research/RESEARCH_PROPOSALS.md) for scope and rationale. Do not turn old proposals into product requirements without confirming the desired next milestone.
 
 ### Documentation requiring reconciliation
 
-- [research/MANUAL_INPUT_CHECKLIST.md](./research/MANUAL_INPUT_CHECKLIST.md) still describes dataset files and annotations as future inputs, while the repository now contains the 500-record manifest, annotations, and result outputs. Update that checklist before treating it as a current blocker.
-- [research/PROJECT_ANALYSIS.md](./research/PROJECT_ANALYSIS.md) describes an earlier, 10-case/19-test state. It is a dated assessment, not the current project status.
-- [PROJECT_GUIDE.md](./PROJECT_GUIDE.md) contains useful onboarding material but some implementation descriptions reflect earlier local-JSON-only assumptions. Use [README.md](./README.md), [TECH_STACK.md](./TECH_STACK.md), and current source for present deployment/persistence behavior.
+- [research/MANUAL_INPUT_CHECKLIST.md](../../research/MANUAL_INPUT_CHECKLIST.md) still describes dataset files and annotations as future inputs, while the repository now contains the 500-record manifest, annotations, and result outputs. Update that checklist before treating it as a current blocker.
+- [research/PROJECT_ANALYSIS.md](../../research/PROJECT_ANALYSIS.md) describes an earlier, 10-case/19-test state. It is a dated assessment, not the current project status.
+- [PROJECT_GUIDE.md](./PROJECT_GUIDE.md) contains useful onboarding material but some implementation descriptions reflect earlier local-JSON-only assumptions. Use [README.md](../../README.md), [TECH_STACK.md](./TECH_STACK.md), and current source for present deployment/persistence behavior.
 
 ## 8. Build, run, and validate
 

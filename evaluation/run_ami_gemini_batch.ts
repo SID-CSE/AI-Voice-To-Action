@@ -25,17 +25,17 @@ const pacingMs = Number.parseInt(process.env.GEMINI_BATCH_PACING_MS || '5000', 1
 const maxAttempts = Number.parseInt(process.env.GEMINI_BATCH_MAX_ATTEMPTS || '3', 10);
 const maxRequestsPerMinute = 12;
 const requestWindowMs = 60_000;
-const datasetPath = new URL('../research_data/actionflow_annotated_pilot_500.json', import.meta.url);
+const datasetPath = new URL('../research/data/actionflow_annotated_pilot_500.json', import.meta.url);
 const checkpointPath = new URL(
-  process.env.GEMINI_BATCH_CHECKPOINT || '../research_data/ami_pilot_gemini_batch_checkpoint.json',
+  process.env.GEMINI_BATCH_CHECKPOINT || '../research/data/ami_pilot_gemini_batch_checkpoint.json',
   import.meta.url,
 );
 const outputPath = new URL(
-  process.env.GEMINI_BATCH_OUTPUT || '../research_data/ami_pilot_gemini_batch_500_results.json',
+  process.env.GEMINI_BATCH_OUTPUT || '../research/data/ami_pilot_gemini_batch_500_results.json',
   import.meta.url,
 );
 const errorPath = new URL(
-  process.env.GEMINI_BATCH_ERROR || '../research_data/ami_pilot_gemini_batch_last_error.json',
+  process.env.GEMINI_BATCH_ERROR || '../research/data/ami_pilot_gemini_batch_last_error.json',
   import.meta.url,
 );
 

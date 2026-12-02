@@ -4,10 +4,10 @@ import { GeminiService } from '../server/gemini.js';
 import { runAnnotationExperiment } from './runner.js';
 
 const dataset = JSON.parse(
-  await readFile(new URL('../research_data/actionflow_annotated_pilot_500.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../research/data/actionflow_annotated_pilot_500.json', import.meta.url), 'utf8'),
 ) as unknown;
 const model = 'gemini-3.5-flash-lite';
-const outputPath = new URL('../research_data/ami_pilot_gemini_35_flash_lite_500_results.json', import.meta.url);
+const outputPath = new URL('../research/data/ami_pilot_gemini_35_flash_lite_500_results.json', import.meta.url);
 const service = new GeminiService();
 let apiResponses = 0;
 let fallbackResponses = 0;

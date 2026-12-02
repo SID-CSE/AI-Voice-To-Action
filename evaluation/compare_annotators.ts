@@ -47,8 +47,8 @@ function kappa(left: string[], right: string[]) {
   return { agreement: observed, kappa: expected === 1 ? 1 : (observed - expected) / (1 - expected) };
 }
 
-const primary = await load('./research_data/actionflow_action_pilot_50_annotated.csv');
-const second = await load('./research_data/actionflow_action_pilot_50_annotator2_human.csv');
+const primary = await load('./research/data/actionflow_action_pilot_50_annotated.csv');
+const second = await load('./research/data/actionflow_action_pilot_50_annotator2_human.csv');
 const secondById = new Map(second.map(row => [row.recordId, row]));
 const pairs = primary.map(row => {
   const other = secondById.get(row.recordId);
@@ -83,7 +83,7 @@ const result = {
   disagreements,
   limitation: 'This is independent human-human agreement before adjudication. It should be reported with the adjudication protocol and disagreement resolution.',
 };
-await writeFile('./research_data/annotator_agreement_ai_vs_primary.json', `${JSON.stringify(result, null, 2)}\n`, 'utf8');
+await writeFile('./research/data/annotator_agreement_ai_vs_primary.json', `${JSON.stringify(result, null, 2)}\n`, 'utf8');
 console.log(JSON.stringify({
   recordCount: result.recordCount,
   taskExactAgreement: result.taskExactAgreement,

@@ -19,7 +19,7 @@ type Experiment = {
   };
 };
 
-const directory = path.resolve(process.cwd(), 'research_data');
+const directory = path.resolve(process.cwd(), 'research', 'data');
 const files = (await readdir(directory))
   .filter(file => file.endsWith('_500_results.json'))
   .sort();
@@ -63,4 +63,4 @@ await writeFile(path.join(directory, 'ami_pilot_comparison_table.json'), `${JSON
   datasetVersion: 'ami-pilot-v2-500',
   rows,
 }, null, 2)}\n`, 'utf8');
-console.log(JSON.stringify({ conditions: rows.length, output: 'research_data/ami_pilot_comparison_table.md' }, null, 2));
+console.log(JSON.stringify({ conditions: rows.length, output: 'research/data/ami_pilot_comparison_table.md' }, null, 2));

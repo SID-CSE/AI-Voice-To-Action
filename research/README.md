@@ -6,7 +6,7 @@ This folder contains the research assessment, reproducibility artifacts, and fin
 
 - The application and evaluation milestone are complete.
 - The final benchmark contains 500 records, 230 action-positive records, and 244 adjudicated disagreements.
-- Eight complete comparison conditions, bootstrap intervals, and an overlapping error taxonomy are saved under `research_data/`.
+- Eight complete comparison conditions, bootstrap intervals, and an overlapping error taxonomy are saved under `data/`.
 - The final paper is [`ActionFlow_AI_IEEE_Paper_Final.docx`](./ActionFlow_AI_IEEE_Paper_Final.docx).
 - The paper figures and generated architecture documentation are versioned separately from disposable raw corpus material and checkpoints.
 - RAG retrieval quality and semantic equivalence scoring remain future extensions, not claimed results.
@@ -37,7 +37,7 @@ See [`MANUAL_INPUT_CHECKLIST.md`](./MANUAL_INPUT_CHECKLIST.md) for the exact fil
 
 ## Imported AMI pilot
 
-The first manually reviewed pilot is now available locally under `research_data/`:
+The first manually reviewed pilot is now available locally under `data/`:
 
 - `actionflow_pilot_50_annotated.csv` — human-reviewed worksheet
 - `actionflow_pilot_50.json` — schema-compatible records
