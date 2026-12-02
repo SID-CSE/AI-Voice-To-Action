@@ -24,7 +24,21 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
 
   const recognitionRef = useRef<any>(null);
   const timerRef = useRef<any>(null);
+  const restartTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recordingRequestedRef = useRef(false);
   const audioStreamRef = useRef<MediaStream | null>(null);
+
+  const releaseAudioStream = () => {
+    audioStreamRef.current?.getTracks().forEach((track) => track.stop());
+    audioStreamRef.current = null;
+  };
+
+  const finishRecording = () => {
+    setIsRecording(false);
+    setInterimText('');
+    recognitionRef.current = null;
+    releaseAudioStream();
+  };
 
   useEffect(() => {
     // Check Web Speech API support
@@ -49,6 +63,13 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
           setMicPermission('prompt');
         });
     }
+  }, []);
+
+  useEffect(() => () => {
+    recordingRequestedRef.current = false;
+    if (restartTimeoutRef.current) clearTimeout(restartTimeoutRef.current);
+    recognitionRef.current?.abort();
+    releaseAudioStream();
   }, []);
 
   // Timer loop when recording
@@ -114,6 +135,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
       recognition.continuous = true;
       recognition.interimResults = true;
       recognition.lang = 'en-US';
+      recordingRequestedRef.current = true;
 
       recognition.onstart = () => {
         setIsRecording(true);
@@ -147,32 +169,41 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
         if (event.error === 'not-allowed') {
           setMicPermission('denied');
           setErrorMessage('Microphone access was denied. Please allow microphone permissions in your browser address bar.');
+          recordingRequestedRef.current = false;
         } else if (event.error === 'no-speech') {
-          // Silent interval, keep listening
+          // A quiet interval is not a request to stop recording.
         } else {
           setErrorMessage(`Speech recognition notice: ${event.error}. You can still review or edit text below.`);
+          recordingRequestedRef.current = false;
         }
       };
 
       recognition.onend = () => {
-        setIsRecording(false);
-        setInterimText('');
-        if (audioStreamRef.current) {
-          audioStreamRef.current.getTracks().forEach((track) => track.stop());
-          audioStreamRef.current = null;
+        if (recordingRequestedRef.current) {
+          restartTimeoutRef.current = setTimeout(() => {
+            restartTimeoutRef.current = null;
+            if (!recordingRequestedRef.current) return;
+            try {
+              recognition.start();
+            } catch (err) {
+              console.error('Failed to resume speech recognition:', err);
+              recordingRequestedRef.current = false;
+              setErrorMessage('Speech recognition stopped unexpectedly. Please start recording again.');
+              finishRecording();
+            }
+          }, 250);
+          return;
         }
+        finishRecording();
       };
 
       recognitionRef.current = recognition;
       recognition.start();
     } catch (err: any) {
       console.error('Failed to start speech recognition:', err);
-      setIsRecording(false);
+      recordingRequestedRef.current = false;
+      finishRecording();
       setErrorMessage(err.message || 'Could not access microphone.');
-      if (audioStreamRef.current) {
-        audioStreamRef.current.getTracks().forEach((track) => track.stop());
-        audioStreamRef.current = null;
-      }
     }
   };
 
@@ -191,18 +222,32 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   };
 
   const stopRecording = () => {
+    recordingRequestedRef.current = false;
+    const restartPending = restartTimeoutRef.current !== null;
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
+      restartTimeoutRef.current = null;
+    }
+    if (restartPending) {
+      finishRecording();
+      return;
+    }
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
       } catch (err) {
         console.error('Error stopping recognition:', err);
+        try {
+          recognitionRef.current.abort();
+        } catch (abortError) {
+          console.error('Error aborting speech recognition:', abortError);
+        }
+        setErrorMessage('Could not stop speech recognition cleanly. The microphone has been released.');
+        finishRecording();
       }
+    } else {
+      finishRecording();
     }
-    if (audioStreamRef.current) {
-      audioStreamRef.current.getTracks().forEach((track) => track.stop());
-      audioStreamRef.current = null;
-    }
-    setIsRecording(false);
   };
 
   const formatDuration = (secs: number) => {
@@ -259,7 +304,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
           <button
             id="mic-toggle-btn"
             onClick={handleMicClick}
-            disabled={isAnalyzing}
+            disabled={isAnalyzing || micPermission === 'requesting'}
             className={`w-20 h-20 rounded-full flex items-center justify-center shadow-lg transition-all transform active:scale-95 cursor-pointer ${
               isRecording
                 ? 'bg-red-600 hover:bg-red-500 text-white shadow-red-600/30 ring-4 ring-red-500/20'
@@ -287,7 +332,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
                   <span>Microphone Permission Request</span>
                 </h4>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
-                  The assistant requires microphone access to transcribe your spoken voice into tasks in real-time. Your audio is processed directly in your browser.
+                  Your browser's speech-recognition service transcribes audio while recording; where it is processed depends on your browser. ActionFlow does not upload an audio file. The transcript is sent for AI analysis only after you stop recording and click Analyze.
                 </p>
                 <div className="flex items-center gap-2 pt-2.5">
                   <button
@@ -317,7 +362,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
             : 'Click to start speaking your instructions or meeting notes'}
         </p>
         <p className="text-[11px] text-slate-500 mt-1 max-w-sm">
-          Speech will be automatically transcribed in real time and structured into tasks.
+          Speech is transcribed while recording. Stop manually, review the transcript, then choose Analyze to process it.
         </p>
 
         {/* Error notification banner */}
@@ -384,7 +429,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
             <button
               id="analyze-voice-transcript-btn"
               onClick={() => onAnalyze(transcript)}
-              disabled={isAnalyzing || !transcript.trim()}
+              disabled={isAnalyzing || isRecording || !transcript.trim()}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isAnalyzing ? (
