@@ -437,7 +437,7 @@ export function createApp() {
         token: process.env.BLOB_READ_WRITE_TOKEN,
         onBeforeGenerateToken: async (pathname, clientPayload) => {
           const expectedContentType = guestUploadContentType(pathname);
-          if (!expectedContentType) throw new Error('Only TXT, Markdown, and CSV files are supported');
+          if (!expectedContentType) throw new Error('Only TXT, Markdown, CSV, PDF, and DOCX files are supported');
           const payload = clientPayload ? JSON.parse(clientPayload) : {};
           if (payload.contentType !== expectedContentType) {
             throw new Error('The upload content type must match its supported filename extension');
@@ -477,7 +477,7 @@ export function createApp() {
         return res.status(400).json({ error: 'Public file links are only allowed for valid guest Blob uploads.' });
       }
       const blob = await inspectBlob(sourceUrl);
-      if (!blob.pathname.startsWith('guest-uploads/') || blob.size > 512 * 1024 || !['text/plain', 'text/markdown', 'text/csv'].includes(blob.contentType)) {
+      if (!blob.pathname.startsWith('guest-uploads/') || blob.size > 512 * 1024 || !['text/plain', 'text/markdown', 'text/csv', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(blob.contentType)) {
         return res.status(400).json({ error: 'The uploaded file is not an allowed guest document.' });
       }
       verifiedSourceUrl = blob.url;

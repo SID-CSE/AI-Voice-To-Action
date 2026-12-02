@@ -1,6 +1,6 @@
 # Production Checklist
 
-Complete the provider/account steps in `DEPLOYMENT_GUIDE.md`. Never place secrets in this checklist or in Git commit messages.
+Complete the provider/account steps in [`DEPLOYMENT_GUIDE.md`](./DEPLOYMENT_GUIDE.md). Never place secrets in this checklist or in Git commit messages.
 
 ## Current deployment
 

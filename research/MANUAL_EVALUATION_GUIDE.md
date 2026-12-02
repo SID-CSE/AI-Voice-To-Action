@@ -4,7 +4,7 @@
 
 The adjudicated 500-record dataset is:
 
-`research_data/actionflow_annotated_pilot_500.json`
+`data/actionflow_annotated_pilot_500.json`
 
 Completed conditions:
 
@@ -14,7 +14,7 @@ Completed conditions:
 
 The Gemini baseline output is:
 
-`research_data/ami_pilot_gemini_31_batch_500_results.json`
+`data/ami_pilot_gemini_31_batch_500_results.json`
 
 It contains 500 scored records. Do not rerun it unless the prompt, model, or dataset changes.
 
@@ -58,11 +58,11 @@ Five records per request and a five-second interval are used, but the runner als
 
 Press `Ctrl+C`. The runner saves every successful batch before continuing. Resume with the exact same command. It reads:
 
-`research_data/ami_pilot_gemini_react_batch_checkpoint.json`
+`data/ami_pilot_gemini_react_batch_checkpoint.json`
 
 An incomplete request is not counted. Errors are written to:
 
-`research_data/ami_pilot_gemini_react_batch_last_error.json`
+`data/ami_pilot_gemini_react_batch_last_error.json`
 
 The runner handles quota errors, temporary 503 errors, timeouts, malformed JSON, wrong output counts, mismatched case IDs, and missing task fields. It retries only the current batch and never advances the checkpoint until the complete batch is valid.
 
@@ -170,8 +170,8 @@ npx tsx evaluation\analyze_pilot_results.ts
 
 Outputs:
 
-- `research_data/ami_pilot_error_taxonomy_500.json`
-- `research_data/ami_pilot_statistical_analysis.json`
+- `data/ami_pilot_error_taxonomy_500.json`
+- `data/ami_pilot_statistical_analysis.json`
 
 The taxonomy categories can overlap: a single record may have both a missed action and a wrong owner. These are diagnostic counts, not mutually exclusive class totals.
 

@@ -109,7 +109,7 @@ Environment variables are configuration inputs, not dependencies. They keep secr
 | `DATA_DIR` | No | Local JSON mode | Directory for local development data. |
 | `DB_FILE` | No | Local JSON mode | Local JSON file path. |
 
-Never commit real values. Use [.env.example](.env.example) as the safe configuration template.
+Never commit real values. Use [.env.example](../../.env.example) as the safe configuration template.
 
 ## 10. Build, test, and quality tools
 

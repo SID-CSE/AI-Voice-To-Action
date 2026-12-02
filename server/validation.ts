@@ -65,10 +65,17 @@ export function parseAuditLogFilters(value: Record<string, unknown>): { riskLeve
   };
 }
 
-export function guestUploadContentType(pathname: string): 'text/plain' | 'text/markdown' | 'text/csv' | null {
-  if (!/^guest-uploads\/[a-z0-9._-]{1,200}\.(txt|md|csv)$/i.test(pathname)) return null;
+export function guestUploadContentType(pathname: string): string | null {
+  if (!/^guest-uploads\/[a-z0-9._-]{1,200}\.(txt|md|csv|pdf|docx)$/i.test(pathname)) return null;
   const extension = pathname.slice(pathname.lastIndexOf('.') + 1).toLowerCase();
-  return extension === 'md' ? 'text/markdown' : extension === 'csv' ? 'text/csv' : 'text/plain';
+  const contentTypes: Record<string, string> = {
+    txt: 'text/plain',
+    md: 'text/markdown',
+    csv: 'text/csv',
+    pdf: 'application/pdf',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  };
+  return contentTypes[extension] || null;
 }
 
 export function isSafePublicBlobUrl(value: unknown): value is string {

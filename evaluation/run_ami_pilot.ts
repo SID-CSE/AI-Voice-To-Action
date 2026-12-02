@@ -2,8 +2,8 @@
 import type { AIAnalysisOutput } from '../src/types.js';
 import { runAnnotationExperiment } from './runner.js';
 
-const datasetPath = new URL('../research_data/actionflow_annotated_pilot_500.json', import.meta.url);
-const outputPath = new URL('../research_data/ami_pilot_heuristic_500_results.json', import.meta.url);
+const datasetPath = new URL('../research/data/actionflow_annotated_pilot_500.json', import.meta.url);
+const outputPath = new URL('../research/data/ami_pilot_heuristic_500_results.json', import.meta.url);
 const dataset = JSON.parse(await readFile(datasetPath, 'utf8')) as unknown;
 function analyzeOffline(transcript: string): AIAnalysisOutput {
   const riskLevel = /\b(delete|deletion|password|secret|credential|transfer|wire|pay|permission)\b/i.test(transcript)

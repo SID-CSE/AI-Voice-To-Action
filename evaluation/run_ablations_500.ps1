@@ -15,9 +15,9 @@ $env:GEMINI_BATCH_ABLATION = $Ablation
 $env:GEMINI_BATCH_SIZE = [string]$BatchSize
 $env:GEMINI_BATCH_PACING_MS = [string]$PacingMs
 $env:GEMINI_BATCH_MAX_ATTEMPTS = '3'
-$env:GEMINI_BATCH_CHECKPOINT = "../research_data/${prefix}_checkpoint.json"
-$env:GEMINI_BATCH_OUTPUT = "../research_data/${prefix}_500_results.json"
-$env:GEMINI_BATCH_ERROR = "../research_data/${prefix}_last_error.json"
+$env:GEMINI_BATCH_CHECKPOINT = "../research/data/${prefix}_checkpoint.json"
+$env:GEMINI_BATCH_OUTPUT = "../research/data/${prefix}_500_results.json"
+$env:GEMINI_BATCH_ERROR = "../research/data/${prefix}_last_error.json"
 
 Write-Host "Running ablation: $Ablation" -ForegroundColor Cyan
 npx tsx evaluation/run_ami_gemini_batch.ts

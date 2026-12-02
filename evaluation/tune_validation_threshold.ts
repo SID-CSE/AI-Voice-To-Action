@@ -5,9 +5,9 @@ import { annotationToTestCase, loadAnnotationDataset } from './dataset.js';
 import type { AIAnalysisOutput } from '../src/types.js';
 
 const checkpointPath = process.env.GEMINI_TUNER_CHECKPOINT
-  || './research_data/ami_pilot_gemini_31_batch_checkpoint.json';
-const datasetPath = './research_data/actionflow_annotated_pilot_500.json';
-const outputPath = './research_data/ami_pilot_threshold_tuning.json';
+  || './research/data/ami_pilot_gemini_31_batch_checkpoint.json';
+const datasetPath = './research/data/actionflow_annotated_pilot_500.json';
+const outputPath = './research/data/ami_pilot_threshold_tuning.json';
 const evidenceThresholds = [0.7, 0.75, 0.8, 0.85, 0.9];
 const taskThresholds = [0.25, 0.3, 0.35, 0.4, 0.45];
 

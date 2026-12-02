@@ -11,7 +11,7 @@ type Score = {
   confirmationAccuracy: number;
 };
 
-const directory = path.resolve(process.cwd(), 'research_data');
+const directory = path.resolve(process.cwd(), 'research', 'data');
 const files = (await readdir(directory)).filter(file => file.endsWith('_500_results.json'));
 const categories = [
   'missedAction',

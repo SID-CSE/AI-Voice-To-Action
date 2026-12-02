@@ -35,9 +35,9 @@ switch ($Stage) {
     $env:GEMINI_EVIDENCE_OVERLAP = [string]$EvidenceOverlap
     $env:GEMINI_TASK_OVERLAP = [string]$TaskOverlap
     $env:GEMINI_BATCH_MAX_ATTEMPTS = '3'
-    $env:GEMINI_BATCH_CHECKPOINT = '../research_data/ami_pilot_gemini_react_batch_checkpoint.json'
-    $env:GEMINI_BATCH_OUTPUT = '../research_data/ami_pilot_gemini_react_guardrails_batch_500_results.json'
-    $env:GEMINI_BATCH_ERROR = '../research_data/ami_pilot_gemini_react_guardrails_batch_last_error.json'
+    $env:GEMINI_BATCH_CHECKPOINT = '../research/data/ami_pilot_gemini_react_batch_checkpoint.json'
+    $env:GEMINI_BATCH_OUTPUT = '../research/data/ami_pilot_gemini_react_guardrails_batch_500_results.json'
+    $env:GEMINI_BATCH_ERROR = '../research/data/ami_pilot_gemini_react_guardrails_batch_last_error.json'
     Invoke-Step 'Gemini ReAct 500 evaluation' 'npx tsx evaluation/run_ami_gemini_batch.ts'
     Invoke-Step 'Bootstrap analysis' 'npx tsx evaluation/analyze_pilot_results.ts'
   }
@@ -51,9 +51,9 @@ switch ($Stage) {
     $env:GEMINI_EVIDENCE_OVERLAP = [string]$EvidenceOverlap
     $env:GEMINI_TASK_OVERLAP = [string]$TaskOverlap
     $env:GEMINI_BATCH_MAX_ATTEMPTS = '3'
-    $env:GEMINI_BATCH_CHECKPOINT = '../research_data/ami_pilot_gemini_baseline_guardrails_batch_checkpoint.json'
-    $env:GEMINI_BATCH_OUTPUT = '../research_data/ami_pilot_gemini_baseline_guardrails_batch_500_results.json'
-    $env:GEMINI_BATCH_ERROR = '../research_data/ami_pilot_gemini_baseline_guardrails_batch_last_error.json'
+    $env:GEMINI_BATCH_CHECKPOINT = '../research/data/ami_pilot_gemini_baseline_guardrails_batch_checkpoint.json'
+    $env:GEMINI_BATCH_OUTPUT = '../research/data/ami_pilot_gemini_baseline_guardrails_batch_500_results.json'
+    $env:GEMINI_BATCH_ERROR = '../research/data/ami_pilot_gemini_baseline_guardrails_batch_last_error.json'
     Invoke-Step 'Gemini baseline with guardrails 500 evaluation' 'npx tsx evaluation/run_ami_gemini_batch.ts'
     Invoke-Step 'Bootstrap analysis' 'npx tsx evaluation/analyze_pilot_results.ts'
   }

@@ -2,11 +2,11 @@
 
 Use the generated worksheet:
 
-`research_data/actionflow_pilot_50.csv`
+`data/actionflow_pilot_50.csv`
 
 For the second, action-rich batch, use:
 
-`research_data/actionflow_action_pilot_50.csv`
+`data/actionflow_action_pilot_50.csv`
 
 Open it in Excel, Google Sheets, or LibreOffice. Do not edit the `recordId`, `meetingId`, `channel`, `startTime`, `endTime`, or `transcript` columns.
 

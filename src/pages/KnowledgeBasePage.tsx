@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { extractDocumentText } from '../services/documentText';
 import { 
   BookOpen, 
   Plus, 
@@ -17,7 +18,7 @@ import { KnowledgeDocument, GroundedSource } from '../types';
 interface KnowledgeBasePageProps {
   documents: KnowledgeDocument[];
   onAddDocument: (doc: { title: string; content: string; category?: string; tags?: string[] }) => Promise<void>;
-  onUploadDocument: (file: File, category?: string, tags?: string[]) => Promise<void>;
+  onUploadDocument: (file: File, content: string, category?: string, tags?: string[]) => Promise<void>;
   onDeleteDocument: (id: string) => Promise<void>;
   onSearch: (query: string) => Promise<GroundedSource[]>;
 }
@@ -41,13 +42,21 @@ export const KnowledgeBasePage: React.FC<KnowledgeBasePageProps> = ({
   const [newContent, setNewContent] = useState('');
   const [newTags, setNewTags] = useState('project, guidelines');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
 
   const handleFileSelect = async (file?: File) => {
     if (!file) return;
-    const content = await file.text();
-    setSelectedFile(file);
-    setNewTitle(file.name);
-    setNewContent(content);
+    setFileError(null);
+    try {
+      const content = await extractDocumentText(file);
+      setSelectedFile(file);
+      setNewTitle(file.name);
+      setNewContent(content);
+    } catch (error) {
+      setSelectedFile(null);
+      setNewContent('');
+      setFileError(error instanceof Error ? error.message : 'Unable to read this document.');
+    }
   };
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -71,7 +80,7 @@ export const KnowledgeBasePage: React.FC<KnowledgeBasePageProps> = ({
 
     const tags = newTags.split(',').map(t => t.trim()).filter(Boolean);
     if (selectedFile) {
-      await onUploadDocument(selectedFile, newCategory, tags);
+      await onUploadDocument(selectedFile, newContent, newCategory, tags);
     } else {
       await onAddDocument({
         title: newTitle,
@@ -284,14 +293,15 @@ export const KnowledgeBasePage: React.FC<KnowledgeBasePageProps> = ({
             </h3>
             <form onSubmit={handleAddSubmit} className="space-y-3">
               <div>
-                <label className="text-xs text-slate-300 font-medium">Add a text file (optional)</label>
+                <label className="text-xs text-slate-300 font-medium">Upload a document (optional)</label>
                 <input
                   type="file"
-                  accept=".txt,.md,.csv,text/plain,text/markdown,text/csv"
+                  accept=".txt,.md,.csv,.pdf,.docx,text/plain,text/markdown,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={(e) => handleFileSelect(e.target.files?.[0])}
                   className="w-full mt-1 text-xs text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-200 hover:file:bg-slate-700"
                 />
-                <p className="text-[10px] text-slate-500 mt-1">TXT, MD, and CSV files up to 512 KB are indexed. Guest originals are public; private workspaces store indexed text only. Never upload confidential guest files.</p>
+                <p className="text-[10px] text-slate-500 mt-1">TXT, MD, CSV, PDF, and DOCX files up to 512 KB are indexed. Guest originals are public; private workspaces store indexed text only. Never upload confidential guest files.</p>
+                {fileError && <p role="alert" className="text-[10px] text-red-300 mt-1">{fileError}</p>}
               </div>
 
               <div>

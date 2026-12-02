@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Trash2
 } from 'lucide-react';
+import { extractDocumentText } from '../services/documentText';
 import { VoiceRecorder } from '../components/VoiceRecorder';
 import { ProcessingWorkflow } from '../components/ProcessingWorkflow';
 import { ConfirmationDialog } from '../components/ConfirmationDialog';
@@ -85,6 +86,25 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
   onExportCSV,
 }) => {
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [isReadingFile, setIsReadingFile] = useState(false);
+
+  const handleDocumentSelect = async (file?: File) => {
+    if (!file) return;
+    setValidationError(null);
+    setIsReadingFile(true);
+    try {
+      const text = await extractDocumentText(file);
+      if (text.length > 20_000) {
+        throw new Error('Extracted text is longer than the 20,000-character analysis limit.');
+      }
+      setCurrentTabInput('text');
+      setTranscript(text);
+    } catch (error) {
+      setValidationError(error instanceof Error ? error.message : 'Unable to read this document.');
+    } finally {
+      setIsReadingFile(false);
+    }
+  };
 
   const handleTriggerAnalysis = (type: 'voice' | 'text') => {
     setValidationError(null);
@@ -115,7 +135,7 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
               Turn conversations into accountable action.
             </h2>
             <p className="max-w-xl text-sm leading-6 text-indigo-100/70 sm:text-base">
-              Speak naturally or paste a meeting note. Get grounded tasks, clear owners, realistic deadlines, and safety checks in seconds.
+              Speak naturally, paste a meeting note, or upload a supported document. Get grounded tasks, clear owners, realistic deadlines, and safety checks in seconds.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 text-[11px] font-medium text-slate-200">
@@ -186,6 +206,22 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
       {/* Tab 2: Text Input (Section 8) */}
       {currentTabInput === 'text' && (
         <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+          <div>
+            <label htmlFor="analysis-document-input" className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Load a document
+            </label>
+            <input
+              id="analysis-document-input"
+              type="file"
+              accept=".txt,.md,.csv,.pdf,.docx,text/plain,text/markdown,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={(event) => handleDocumentSelect(event.target.files?.[0])}
+              disabled={isReadingFile || isAnalyzing}
+              className="w-full mt-2 text-xs text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-200 hover:file:bg-slate-700"
+            />
+            <p className="text-[10px] text-slate-500 mt-1">
+              {isReadingFile ? 'Extracting document text...' : 'TXT, MD, CSV, PDF, or DOCX up to 512 KB. Analysis accepts up to 20,000 characters.'}
+            </p>
+          </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-300">

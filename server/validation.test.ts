@@ -34,7 +34,8 @@ test('guest upload paths allow only supported files under the guest prefix', () 
   assert.equal(guestUploadContentType('guest-uploads/notes.txt'), 'text/plain');
   assert.equal(guestUploadContentType('guest-uploads/notes.md'), 'text/markdown');
   assert.equal(guestUploadContentType('guest-uploads/table.csv'), 'text/csv');
-  assert.equal(guestUploadContentType('guest-uploads/notes.pdf'), null);
+  assert.equal(guestUploadContentType('guest-uploads/notes.pdf'), 'application/pdf');
+  assert.equal(guestUploadContentType('guest-uploads/notes.docx'), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   assert.equal(guestUploadContentType('other/notes.txt'), null);
   assert.equal(guestUploadContentType('guest-uploads/../notes.txt'), null);
 });

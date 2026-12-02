@@ -25,15 +25,15 @@ __pycache__/
 # Local and generated research material
 ICSI_original_transcripts.zip
 gemini.txt
-research_data/source/
-research_data/*checkpoint*.json
-research_data/*_last_error.json
-research_data/*_annotator*.csv
-research_data/*_disagreements*.csv
-research_data/*.csv
-research_data/actionflow.png
+research/data/source/
+research/data/*checkpoint*.json
+research/data/*_last_error.json
+research/data/*_annotator*.csv
+research/data/*_disagreements*.csv
+research/data/*.csv
+research/data/actionflow.png
 
 # Local project explanation and presentation materials
-PROJECT_GUIDE.md
-PRESENTATION_PROMPT.md
-PRESENTATION_SCRIPT.md
+docs/Project-Documentation/PROJECT_GUIDE.md
+docs/Project-Documentation/PRESENTATION_PROMPT.md
+docs/Project-Documentation/PRESENTATION_SCRIPT.md

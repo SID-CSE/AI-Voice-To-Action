@@ -8,9 +8,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-INPUT = ROOT / "research_data" / "actionflow_pilot_50_annotated.csv"
-OUTPUT = ROOT / "research_data" / "actionflow_pilot_50.json"
-MANIFEST = ROOT / "research_data" / "pilot_manifest.json"
+INPUT = ROOT / "research" / "data" / "actionflow_pilot_50_annotated.csv"
+OUTPUT = ROOT / "research" / "data" / "actionflow_pilot_50.json"
+MANIFEST = ROOT / "research" / "data" / "pilot_manifest.json"
 LICENSE = "CC BY 4.0 (AMI manual annotations release 1.6.2)"
 
 

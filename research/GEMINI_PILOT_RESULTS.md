@@ -24,7 +24,7 @@ The 100-record AMI pilot was evaluated with the Gemini baseline on 2026-11-04.
 | Macro risk classification accuracy | 99% |
 | Macro confirmation accuracy | 63% |
 
-The complete machine-readable output is `research_data/ami_pilot_gemini_results.json`.
+The complete machine-readable output is `data/ami_pilot_gemini_results.json`.
 
 ## Gemini ReAct pilot
 
@@ -39,7 +39,7 @@ The same 100 records were evaluated with the ReAct workflow. This run returned 8
 | Macro risk classification accuracy | 99% | 99% |
 | Macro confirmation accuracy | 63% | 99% |
 
-The ReAct output is `research_data/ami_pilot_gemini_react_results.json`. Grounding was disabled in both Gemini conditions. Because the ReAct run includes fallbacks and no repeated trials, the apparent differences are exploratory and should not be treated as evidence that ReAct improves model performance.
+The ReAct output is `data/ami_pilot_gemini_react_results.json`. Grounding was disabled in both Gemini conditions. Because the ReAct run includes fallbacks and no repeated trials, the apparent differences are exploratory and should not be treated as evidence that ReAct improves model performance.
 
 ## Gemini 3.1 Flash Lite model condition
 
@@ -54,7 +54,7 @@ The 100-record baseline was also run with `gemini-3.1-flash-lite`. All 100 reque
 | Macro risk classification accuracy | 99% | 96% |
 | Macro confirmation accuracy | 63% | 28% |
 
-The machine-readable output is `research_data/ami_pilot_gemini_31_flash_lite_results.json`. Grounding was disabled. This is a single pilot run, so the differences are descriptive rather than statistically conclusive.
+The machine-readable output is `data/ami_pilot_gemini_31_flash_lite_results.json`. Grounding was disabled. This is a single pilot run, so the differences are descriptive rather than statistically conclusive.
 
 ## Gemini 3.1 Flash Lite Preview model condition
 
@@ -69,7 +69,7 @@ The same 100-record baseline was run with `gemini-3.1-flash-lite-preview`. All 1
 | Macro risk classification accuracy | 99% | 98% |
 | Macro confirmation accuracy | 63% | 34% |
 
-The machine-readable output is `research_data/ami_pilot_gemini_31_flash_lite_preview_results.json`. Grounding was disabled. This is a single pilot run and does not establish a definitive model ranking.
+The machine-readable output is `data/ami_pilot_gemini_31_flash_lite_preview_results.json`. Grounding was disabled. This is a single pilot run and does not establish a definitive model ranking.
 
 ## Gemini 3.5 Flash Lite model condition
 
@@ -84,7 +84,7 @@ The same 100-record baseline was run with `gemini-3.5-flash-lite`. All 100 reque
 | Macro risk classification accuracy | 99% | 97% |
 | Macro confirmation accuracy | 63% | 45% |
 
-The machine-readable output is `research_data/ami_pilot_gemini_35_flash_lite_results.json`. Grounding was disabled. This is a single pilot run and does not establish a definitive model ranking.
+The machine-readable output is `data/ami_pilot_gemini_35_flash_lite_results.json`. Grounding was disabled. This is a single pilot run and does not establish a definitive model ranking.
 
 ## Consolidated model comparison
 
@@ -101,7 +101,7 @@ The baseline `gemini-flash-lite-latest` remains the most balanced pure-Gemini co
 
 ## Bootstrap intervals and error analysis
 
-The local analysis artifact `research_data/ami_pilot_statistical_analysis.json` contains deterministic percentile-bootstrap 95% intervals over the 100 per-case scores for each pure-Gemini condition, plus the ten lowest task-extraction cases per condition. The bootstrap summarizes uncertainty in this pilot; it does not correct for annotation bias, repeated model sampling, or the absence of independent adjudication.
+The local analysis artifact `data/ami_pilot_statistical_analysis.json` contains deterministic percentile-bootstrap 95% intervals over the 100 per-case scores for each pure-Gemini condition, plus the ten lowest task-extraction cases per condition. The bootstrap summarizes uncertainty in this pilot; it does not correct for annotation bias, repeated model sampling, or the absence of independent adjudication.
 
 ## Expanded 500-record offline baselines
 

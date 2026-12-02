@@ -4,7 +4,7 @@
 
 [Live application: action-flow-ten.vercel.app](https://action-flow-ten.vercel.app/)
 
-**AI tool handoff:** See [AI_PROJECT_CONTEXT.md](./AI_PROJECT_CONTEXT.md) for a point-by-point project overview, architecture, research results, verified task status, and guidance for future work.
+**AI tool handoff:** See [AI project context](./docs/Project-Documentation/AI_PROJECT_CONTEXT.md) for a point-by-point project overview, architecture, research results, verified task status, and guidance for future work.
 
 The application is deployed as a Vercel project with a React frontend and an Express serverless API. The live deployment is the recommended way to demonstrate the complete guest workflow; private workspace behavior additionally depends on the configured Clerk environment.
 
@@ -14,7 +14,7 @@ The application is deployed as a Vercel project with a React frontend and an Exp
 
 The implementation, reproducible evaluation outputs, final IEEE-style paper, paper figures, architecture documentation, tests, type-check, and production build are included in this repository. The completion status does not claim autonomous external action execution or quantitative RAG improvement; those remain explicitly out of scope until separately labeled data and integrations are available.
 
-See [`PROJECT_COMPLETION.md`](./PROJECT_COMPLETION.md) for the completion checklist and the remaining publication-quality extensions.
+See [`project completion notes`](./docs/Project-Documentation/PROJECT_COMPLETION.md) for the completion checklist and the remaining publication-quality extensions.
 
 The application offers two deliberately separate experiences:
 
@@ -25,7 +25,7 @@ ActionFlow AI is intended for project teams, team leads, students, and software 
 
 ## What the application does
 
-1. Capture speech using the browser's speech-recognition support, or enter a transcript directly.
+1. Capture speech using the browser's speech-recognition support, enter a transcript directly, or load a TXT, Markdown, CSV, PDF, or DOCX document.
 2. Analyze the transcript with Gemini when configured, or use the built-in heuristic fallback.
 3. Retrieve relevant workspace knowledge documents to provide context for analysis.
 4. Present suggested tasks with owners, deadlines, priority, confidence, and supporting evidence where available.
@@ -48,10 +48,10 @@ The public landing page explains the application and offers guest demo, sign-in,
 
 Inside the workspace:
 
-- **Voice Assistant:** record speech where supported, enter text, run analysis, review evidence, and refine results.
+- **Voice Assistant:** record speech where supported, enter text, load a supported document, run analysis, review evidence, and refine results.
 - **Dashboard:** view task, analysis, and review summaries.
 - **Tasks:** create, update, filter, and export structured tasks.
-- **Knowledge Base:** add and search workspace-scoped context; upload supported TXT, MD, and CSV files.
+- **Knowledge Base:** add and search workspace-scoped context; upload supported TXT, MD, CSV, PDF, and DOCX files.
 - **Audit Logs:** inspect workspace analysis and confirmation history. Records are capped and can be cleared; this is not an immutable compliance archive.
 - **Evaluation:** compare the configured ReAct and baseline analysis flows using the included test cases.
 - **Settings:** configure available analysis behavior and reset the active workspace after confirmation.
@@ -186,7 +186,7 @@ flowchart LR
 
 ### Repository architecture map
 
-The original project map is retained below as a complementary view. The runtime diagrams above explain deployment and request flow; this map explains where the implementation lives in the repository.
+The runtime diagrams above explain deployment and request flow; this map explains where the implementation lives in the repository.
 
 ```text
 /
@@ -213,8 +213,14 @@ The original project map is retained below as a complementary view. The runtime 
 │       │                             # audit, evaluation, settings, landing
 ├── db/
 │   └── schema.sql                   # Neon schema reference
-├── evaluation/                      # Annotation schema, validator, loader, runner, pilot fixture
-├── research/                        # Research assessment, roadmap, literature, and experiment design
+├── evaluation/                      # Annotation schema, validation, scoring, and experiment scripts
+├── research/                        # Research notes, papers, figures, datasets, and experiment outputs
+│   └── data/                        # Merged research data and generated results
+├── docs/                            # Project guides and academic submission folders
+│   ├── Project-Documentation/       # Existing setup, implementation, and technical guides
+│   ├── Project-Report/              # Reserved for the project report
+│   ├── Research-Paper/              # Reserved for the paper and publication certificate
+│   └── Presentation/                # Reserved for presentation materials
 ├── dist/                            # Generated Vite and production server output
 ├── metadata.json                    # Platform capability metadata
 ├── package.json                     # Scripts and dependency manifest
@@ -226,7 +232,17 @@ The Express API runs as a Vercel serverless function at `/api`. Frontend request
 
 ### File uploads and knowledge retrieval
 
-Supported uploads are TXT, Markdown, and CSV files up to 512 KB. Guest originals can be sent to Vercel Blob when configured; those originals are public. Signed-in uploads keep indexed text in the private workspace and do not store the original file in Blob. Workspace knowledge is limited by document count and total indexed-text size. PDF and DOCX extraction are not supported.
+Supported uploads are TXT, Markdown, CSV, PDF, and DOCX files up to 512 KB. Text is extracted in the browser before analysis or indexing; password-protected documents and image-only scanned PDFs (OCR) are not supported. Assistant analysis is limited to 20,000 extracted characters. Guest knowledge-base originals can be sent to Vercel Blob when configured; those originals are public. Signed-in knowledge-base uploads keep indexed text in the private workspace and do not store the original file in Blob. Workspace knowledge is limited by document count and total indexed-text size.
+
+Three ready-to-upload samples in [`samples/documents/`](./samples/documents/) cover the file formats and risk classifications:
+
+| Sample | Format | Expected risk | Covers |
+| --- | --- | --- | --- |
+| `low-risk-routine-planning.txt` | TXT | LOW | Owners, deadlines, and routine task extraction |
+| `medium-risk-client-email.docx` | DOCX | MEDIUM | External communication and confirmation |
+| `high-risk-vendor-payment.pdf` | PDF | HIGH | Financial action and explicit human approval |
+
+Load a sample in the Voice Assistant to analyze it, or add it to the Knowledge Base to test document extraction and indexing.
 
 ## Technology
 
@@ -242,25 +258,23 @@ Supported uploads are TXT, Markdown, and CSV files up to 512 KB. Guest originals
 ## Repository structure
 
 ```text
-api/index.ts                 Vercel serverless Express entry point
-server.ts                    Express application and API routes
-dev-server.ts                Local Vite development and production server
-server/db.ts                 Neon workspaces, local JSON storage, rate limits
-server/validation.ts         Request and upload validation
-server/guardrails.ts         Deterministic safety checks
-server/gemini.ts             Gemini integration and heuristic fallback
-server/prompts.ts            Model prompts
-server/rag.ts                Workspace-scoped knowledge retrieval
-src/main.tsx                 React entry point and Clerk setup
-src/App.tsx                  Workspace state and application navigation
-src/pages/LandingPage.tsx    Public product landing page
-src/pages/                   Dashboard, assistant, tasks, knowledge, logs, evaluation, settings
-src/services/api.ts          Same-origin API client
-db/schema.sql                Runtime Neon schema reference
-vercel.json                  Build, API rewrite, SPA fallback, and response headers
-DEPLOYMENT_GUIDE.md          Step-by-step Vercel and provider setup
-PRODUCTION_CHECKLIST.md       Preview and production verification checklist
-TECH_STACK.md                Complete technology inventory and rationale
+api/                          Vercel serverless API entry point
+server.ts                     Express application and API routes
+server/                        Backend services, validation, AI integrations, and tests
+src/                           React frontend, pages, components, and API client
+db/                            Database schema references
+evaluation/                    Annotation, scoring, and experiment tooling
+research/                      Research papers, figures, documentation, and datasets
+└── data/                      Research datasets, manifests, and experiment outputs
+docs/                          Project guides and academic submission folders
+├── Project-Documentation/     Existing project, deployment, and technical guides
+├── Project-Report/            Reserved for the project report
+├── Research-Paper/            Reserved for the research paper and certificate
+└── Presentation/              Reserved for presentation materials
+package.json                   Scripts and dependency manifest
+vite.config.ts                 Vite configuration
+tsconfig.json                  TypeScript configuration
+vercel.json                    Vercel deployment and routing configuration
 ```
 
 ## Run and verify locally
@@ -287,7 +301,7 @@ npm run build
 
 The project now includes an offline research evaluation foundation. The 10 synthetic cases in `server/evaluation.ts` are versioned regression fixtures, not a representative research dataset. Annotation records are validated before scoring, and the public `/api/evaluation/cases` endpoint does not expose gold task labels.
 
-The research documentation and manual-work checklist are in [`research/README.md`](./research/README.md). The machine-readable annotation contract is [`evaluation/benchmark.schema.json`](./evaluation/benchmark.schema.json), and the analyzer-agnostic runner is [`evaluation/runner.ts`](./evaluation/runner.ts).
+The research documentation and manual-work checklist are in [`research/README.md`](./research/README.md). The machine-readable annotation contract is [`evaluation/benchmark.schema.json`](./evaluation/benchmark.schema.json), and the analyzer-agnostic runner is [`evaluation/runner.ts`](./evaluation/runner.ts). Research datasets and experiment outputs are grouped under [`research/data/`](./research/data/).
 
 For the recommended dataset plan and exact files to provide manually, see [`research/MANUAL_INPUT_CHECKLIST.md`](./research/MANUAL_INPUT_CHECKLIST.md). AMI is recommended as the primary voice/multi-party corpus; MeetingBank is recommended for external generalization; QMSum is optional for query-focused retrieval.
 
@@ -332,7 +346,7 @@ Deploy the frontend and API together as one Vercel project. Use the repository's
 
 Before Production, verify the Preview deployment with the actual provider accounts: guest access and warning, Clerk sign-in, two-user isolation, persistence after refresh and a later function instance, `/api/health`, and any enabled Gemini or Blob flows. The health endpoint reports configuration/readiness signals but does not replace real read/write and isolation tests.
 
-See [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md) for the detailed setup, provider configuration, troubleshooting, rollback, and update process. Use [`PRODUCTION_CHECKLIST.md`](PRODUCTION_CHECKLIST.md) to track verification.
+See the [deployment guide](./docs/Project-Documentation/DEPLOYMENT_GUIDE.md) for the detailed setup, provider configuration, troubleshooting, rollback, and update process. Use the [production checklist](./docs/Project-Documentation/PRODUCTION_CHECKLIST.md) to track verification.
 
 ## Security and product boundaries
 
@@ -348,7 +362,7 @@ See [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md) for the detailed setup, provide
 ## Known limitations
 
 - Speech recognition depends on browser support and microphone permission; text entry is available as an alternative.
-- PDF and DOCX uploads are not supported.
+- Password-protected documents and scanned PDFs that require OCR are not supported.
 - Private file originals are not stored; signed-in uploads retain indexed text only.
 - Guest data and guest Blob originals are public by design.
 - The Neon runtime uses versioned JSONB workspace snapshots rather than normalized per-entity tables.

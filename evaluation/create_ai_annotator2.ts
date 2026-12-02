@@ -2,8 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 type Row = Record<string, string>;
 
-const input = './research_data/actionflow_action_pilot_50.csv';
-const output = './research_data/actionflow_action_pilot_50_annotator2_ai.csv';
+const input = './research/data/actionflow_action_pilot_50.csv';
+const output = './research/data/actionflow_action_pilot_50_annotator2_ai.csv';
 
 const decisions: Record<string, {
   action: 'yes' | 'no';

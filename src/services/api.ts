@@ -1,4 +1,5 @@
 import { upload as uploadToBlob } from '@vercel/blob/client';
+import { extractDocumentText, getDocumentContentType } from './documentText';
 import {
   AIAnalysisOutput, 
   WorkflowStage, 
@@ -263,15 +264,12 @@ export const api = {
     return this.addKnowledge(data);
   },
 
-  async uploadDocument(file: File, category = 'General', tags: string[] = []): Promise<KnowledgeDocument> {
-    const extension = file.name.toLowerCase().split('.').pop();
-    const contentType = extension === 'md' ? 'text/markdown' : extension === 'csv' ? 'text/csv' : 'text/plain';
-    if (!['txt', 'md', 'csv'].includes(extension || '') || file.size === 0 || file.size > 512 * 1024) {
-      throw new Error('Choose a non-empty TXT, MD, or CSV file no larger than 512 KB.');
-    }
-    const content = await file.text();
-    if (!content.trim() || content.includes('\u0000')) {
-      throw new Error('The selected file does not contain readable text.');
+  async uploadDocument(file: File, category = 'General', tags: string[] = [], extractedContent?: string): Promise<KnowledgeDocument> {
+    const contentType = getDocumentContentType(file.name);
+    if (!contentType) throw new Error('Choose a TXT, Markdown, CSV, PDF, or DOCX file.');
+    const content = extractedContent ?? await extractDocumentText(file);
+    if (!content.trim() || content.includes('\u0000') || new TextEncoder().encode(content).byteLength > 512 * 1024) {
+      throw new Error('The selected document does not contain valid readable text under 512 KB.');
     }
 
     const { workspace } = await this.getSession();
